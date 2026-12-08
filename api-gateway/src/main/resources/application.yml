@@ -1,10 +1,68 @@
+server:
+  port: 8001
+
 spring:
   application:
     name: api-gateway
-server:
-  port: 8001
+  config:
+    # Pick up external configuration from the config server when it is available
+    import: "optional:configserver:http://localhost:8888"
+  security:
+    oauth2:
+      client:
+        registration:
+          acme:
+            provider: auth-server
+            client-id: acme
+            client-secret: acmesecret
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid
+        provider:
+          auth-server:
+            authorization-uri: http://localhost:8002/oauth2/authorize
+            token-uri: http://localhost:8002/oauth2/token
+            jwk-set-uri: http://localhost:8002/oauth2/jwks
+            user-info-uri: http://localhost:8002/userinfo
+            user-name-attribute: sub
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: auth-server
+              uri: lb://auth-server
+              predicates:
+                - Path=/uaa/**
+              filters:
+                - StripPrefix=1
+                - TokenRelay=
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
 logging:
   level:
     org:
       springframework:
         security: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+    import: "optional:configserver:http://configserver:8888"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://service-registry:8761/eureka/
