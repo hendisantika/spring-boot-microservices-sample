@@ -1,13 +1,13 @@
 #-----------------------------------------------------------------------------------------------------
 # Config Server
 #-----------------------------------------------------------------------------------------------------
-FROM openjdk:8u121-jdk-alpine
+FROM eclipse-temurin:25-jre-alpine
 
-MAINTAINER Hendi Santika <hendisantika@yahoo.co.id>
+LABEL maintainer="Hendi Santika <hendisantika@yahoo.co.id>"
 
 # Keep consistent with build.gradle
-ENV APP_JAR_NAME basic-config-server
-ENV APP_JAR_VERSION 0.0.1
+ENV APP_JAR_NAME=basic-config-server
+ENV APP_JAR_VERSION=0.0.1
 
 # Install curl, bash and mysql-client to check if DB is up
 RUN apk --update add curl bash mysql-client && \
