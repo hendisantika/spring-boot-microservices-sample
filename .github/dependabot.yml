@@ -1,0 +1,91 @@
+# Dependabot configuration
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # Gradle (one standalone build per microservice)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: gradle
+    directories:
+      - "/api-gateway"
+      - "/auth-server"
+      - "/config-server"
+      - "/service-registry"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Jakarta
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - java
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: scope
+    groups:
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+          - "io.spring.dependency-management*"
+      spring-cloud:
+        patterns:
+          - "org.springframework.cloud*"
+      gradle-dependencies:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - "org.springframework.boot*"
+          - "org.springframework.cloud*"
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Jakarta
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # ---------------------------------------------------------------------------
+  # Docker base images
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: docker
+    directories:
+      - "/api-gateway/src/main/docker"
+      - "/auth-server/src/main/docker"
+      - "/config-server/src/main/docker"
+      - "/service-registry/src/main/docker"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Jakarta
+    labels:
+      - dependencies
+      - docker
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      docker-images:
+        patterns:
+          - "*"
+    ignore:
+      # Stay on the Java 25 LTS line; bump the JDK major version deliberately
+      - dependency-name: "eclipse-temurin"
+        update-types:
+          - version-update:semver-major
